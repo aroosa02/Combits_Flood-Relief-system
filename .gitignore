@@ -1,0 +1,12 @@
+.env
+venv/
+.claude/
+docs/
+PROJECT_PLAN.md
+inbox/
+state/
+out/
+web/node_modules/
+web/dist/
+__pycache__/
+*.pyc
