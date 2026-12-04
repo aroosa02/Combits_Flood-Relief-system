@@ -4,6 +4,8 @@ import { Alert, Badge, Button, Card, Timeline } from "../components/ui.jsx";
 import { STRINGS } from "../i18n.js";
 import {
   downloadAllAreasCsv,
+  downloadHtmlReport,
+  downloadPlainTextReport,
   downloadPlanJson,
   downloadTraceJson,
 } from "../utils/export";
@@ -100,15 +102,17 @@ export default function TracePage({ data, onNavigate, lang }) {
           Download the official trace and plan artifacts in Markdown, structured JSON, or spreadsheet CSV formats.
         </p>
 
-        <div className="grid-4" style={{ marginTop: "12px" }}>
+        <div className="grid-3" style={{ marginTop: "12px" }}>
           <a href="/api/export" download="plan_and_trace.md" className="btn btn-primary">
-            Download plan_and_trace.md
+            Download Markdown (.md)
           </a>
-          <Button onClick={() => downloadPlanJson(data)}>Download State JSON</Button>
+          <Button onClick={() => downloadPlanJson(data)}>Download State JSON (.json)</Button>
           <Button disabled={!data?.plan} onClick={() => downloadAllAreasCsv(data?.plan)}>
-            Download All Areas CSV
+            Download All Areas CSV (.csv)
           </Button>
-          <Button onClick={() => downloadTraceJson(data)}>Download Trace Audit JSON</Button>
+          <Button onClick={() => downloadTraceJson(data)}>Download Trace Audit (.json)</Button>
+          <Button onClick={() => downloadPlainTextReport(data)}>Download Plain Text (.txt)</Button>
+          <Button onClick={() => downloadHtmlReport(data)}>Download Printable HTML (.html)</Button>
         </div>
 
         <div style={{ marginTop: "12px", display: "flex", gap: "10px", flexWrap: "wrap" }}>

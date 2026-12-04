@@ -19,7 +19,16 @@ const SENDER_ROLES = [
 
 const MAX_CHARS = 10000;
 
-export default function InputPage({ data, busy, error, offline, onSubmitText, onNavigate, lang }) {
+export default function InputPage({
+  data,
+  busy,
+  error,
+  offline,
+  onSubmitText,
+  onReset,
+  onNavigate,
+  lang,
+}) {
   const t = STRINGS[lang] || STRINGS.en;
   const [mode, setMode] = useState("paste");
   const [pasteText, setPasteText] = useState("");
@@ -33,6 +42,8 @@ export default function InputPage({ data, busy, error, offline, onSubmitText, on
 
   const [elapsed, setElapsed] = useState(0);
   const [lastResult, setLastResult] = useState(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetNotice, setResetNotice] = useState("");
   const fileInputRef = useRef(null);
 
   useEffect(() => {
@@ -93,9 +104,23 @@ export default function InputPage({ data, busy, error, offline, onSubmitText, on
     setFileText(content);
   }
 
+  async function handleResetClick() {
+    if (!onReset) return;
+    await onReset(true);
+    setConfirmReset(false);
+    setPasteText("");
+    setFileName("");
+    setFileText("");
+    setComposerBody("");
+    setLastResult(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    setResetNotice("Uploaded data and saved plan have been reset. You can now upload new messages.");
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     if (disabledReason) return;
+    setResetNotice("");
     const res = await onSubmitText(activeText);
     if (res && !res.error) {
       const latestRun = res.runs?.[res.runs.length - 1];
@@ -107,6 +132,7 @@ export default function InputPage({ data, busy, error, offline, onSubmitText, on
       if (mode === "file") {
         setFileName("");
         setFileText("");
+        if (fileInputRef.current) fileInputRef.current.value = "";
       }
       if (mode === "compose") setComposerBody("");
     }
@@ -115,7 +141,34 @@ export default function InputPage({ data, busy, error, offline, onSubmitText, on
   return (
     <div className="page-view">
       <Card>
-        <h2>{t.inputTitle}</h2>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+          <h2 style={{ margin: 0 }}>{t.inputTitle}</h2>
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+            {!confirmReset ? (
+              <Button
+                size="sm"
+                disabled={busy || (!data?.plan && (data?.messages?.length || 0) === 0)}
+                onClick={() => setConfirmReset(true)}
+              >
+                Reset Uploaded Data
+              </Button>
+            ) : (
+              <>
+                <Button size="sm" variant="danger" disabled={busy} onClick={handleResetClick}>
+                  Confirm Reset
+                </Button>
+                <Button size="sm" onClick={() => setConfirmReset(false)}>
+                  Cancel
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+        {resetNotice && (
+          <Alert tone="ok" title="Reset complete.">
+            {resetNotice}
+          </Alert>
+        )}
         <p className="muted">
           Paste emails, WhatsApp dispatches, or notices in English or Roman Urdu. Every mode submits
           to the same <code>POST /api/messages</code> pipeline and records full API token usage.

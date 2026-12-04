@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "./api.js";
+import ExportMenu from "./components/ExportMenu.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import { Alert, Badge, Button, Card, Skeleton } from "./components/ui.jsx";
 import { STRINGS } from "./i18n.js";
@@ -176,13 +177,13 @@ export default function App() {
     }
   }
 
-  async function handleReset() {
+  async function handleReset(stayOnPage = false) {
     setBusy(true);
     setError("");
     try {
       await api.resetState();
       await refresh();
-      navigate("overview");
+      if (!stayOnPage) navigate("overview");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -323,9 +324,7 @@ export default function App() {
             <Button size="sm" onClick={refresh} disabled={busy || refreshing}>
               {refreshing ? t.refreshing : t.refresh}
             </Button>
-            <a href="/api/export" download="plan_and_trace.md" className="btn btn-sm btn-primary">
-              {t.exportMd}
-            </a>
+            <ExportMenu data={data} />
           </div>
         </header>
 
@@ -358,6 +357,7 @@ export default function App() {
               error={error}
               offline={offline}
               onSubmitText={submitText}
+              onReset={handleReset}
               onNavigate={navigate}
               lang={lang}
             />
