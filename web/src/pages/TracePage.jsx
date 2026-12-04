@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { api } from "../api.js";
 import { Alert, Badge, Button, Card, Timeline } from "../components/ui.jsx";
+import { STRINGS } from "../i18n.js";
 import {
   downloadAllAreasCsv,
   downloadPlanJson,
   downloadTraceJson,
 } from "../utils/export";
 
-export default function TracePage({ data, onNavigate }) {
+export default function TracePage({ data, onNavigate, lang }) {
+  const t = STRINGS[lang] || STRINGS.en;
   const [copied, setCopied] = useState(false);
 
   const runs = data?.runs || [];
@@ -120,7 +122,7 @@ export default function TracePage({ data, onNavigate }) {
       </Card>
 
       <Card>
-        <h2>Model Call Trace & Token Timeline</h2>
+        <h2>{t.traceTitle}</h2>
         <div className="kpi-grid">
           <div className="kpi-card">
             <div className="kpi-label">Active Model</div>

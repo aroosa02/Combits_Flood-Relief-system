@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatedBarChart, AnimatedPieChart } from "../components/Charts.jsx";
+import ModelSelectorCard from "../components/ModelSelectorCard.jsx";
 import { Alert, Button, Card } from "../components/ui.jsx";
+import { STRINGS } from "../i18n.js";
 
 const SENDER_ROLES = [
   "District Office",
@@ -16,7 +19,8 @@ const SENDER_ROLES = [
 
 const MAX_CHARS = 10000;
 
-export default function InputPage({ data, busy, error, offline, onSubmitText, onNavigate }) {
+export default function InputPage({ data, busy, error, offline, onSubmitText, onNavigate, lang }) {
+  const t = STRINGS[lang] || STRINGS.en;
   const [mode, setMode] = useState("paste");
   const [pasteText, setPasteText] = useState("");
   const [dragging, setDragging] = useState(false);
@@ -60,6 +64,18 @@ export default function InputPage({ data, busy, error, offline, onSubmitText, on
   const charCount = activeText.length;
   const charPct = Math.min(100, Math.round((charCount / MAX_CHARS) * 100));
 
+  const messageStats = useMemo(() => {
+    const msgs = data?.messages || [];
+    const byStatus = { applied: 0, stale: 0, held: 0, rejected: 0, irrelevant: 0 };
+    const byClass = { info: 0, proposal: 0, request: 0, irrelevant: 0 };
+    for (const m of msgs) {
+      if (byStatus[m.status] !== undefined) byStatus[m.status] += 1;
+      if (byClass[m.cls] !== undefined) byClass[m.cls] += 1;
+    }
+    const lineCount = activeText.trim() ? activeText.trim().split(/\r?\n/).length : 0;
+    return { msgs, byStatus, byClass, lineCount };
+  }, [data?.messages, activeText]);
+
   const disabledReason = offline
     ? "Cannot submit while offline."
     : busy
@@ -99,7 +115,7 @@ export default function InputPage({ data, busy, error, offline, onSubmitText, on
   return (
     <div className="page-view">
       <Card>
-        <h2>Ingest Relief Messages</h2>
+        <h2>{t.inputTitle}</h2>
         <p className="muted">
           Paste emails, WhatsApp dispatches, or notices in English or Roman Urdu. Every mode submits
           to the same <code>POST /api/messages</code> pipeline and records full API token usage.
@@ -328,6 +344,39 @@ export default function InputPage({ data, busy, error, offline, onSubmitText, on
               </span>
             </Alert>
           )}
+        </div>
+      </Card>
+
+      <ModelSelectorCard activeBackendModel={data?.model} title={t.modelSwitchTitle} />
+
+      <Card>
+        <h3>Data Input Analytics (Animated Charts)</h3>
+        <p className="muted">
+          Live breakdown of ingested messages, decision statuses, and draft payload volume.
+        </p>
+        <div className="grid-2" style={{ marginTop: "12px" }}>
+          <AnimatedPieChart
+            title="Ingested Messages by Decision Status"
+            subtitle="Verified vs. stale, held, rejected, and irrelevant"
+            slices={[
+              { label: "Applied", value: messageStats.byStatus.applied, color: "#115e30" },
+              { label: "Stale", value: messageStats.byStatus.stale, color: "#8c6d46" },
+              { label: "Held", value: messageStats.byStatus.held, color: "#b78b56" },
+              { label: "Rejected", value: messageStats.byStatus.rejected, color: "#8e1818" },
+              { label: "Irrelevant", value: messageStats.byStatus.irrelevant, color: "#39586a" },
+            ]}
+          />
+          <AnimatedBarChart
+            title="Message Classification & Draft Metrics"
+            subtitle="Current pack classes + active editor load"
+            bars={[
+              { label: "Info Facts", value: messageStats.byClass.info, max: Math.max(1, messageStats.msgs.length), color: "#0d5c78" },
+              { label: "Proposals", value: messageStats.byClass.proposal, max: Math.max(1, messageStats.msgs.length), color: "#188596" },
+              { label: "Requests", value: messageStats.byClass.request, max: Math.max(1, messageStats.msgs.length), color: "#8c6d46" },
+              { label: "Irrelevant", value: messageStats.byClass.irrelevant, max: Math.max(1, messageStats.msgs.length), color: "#39586a" },
+              { label: "Draft Characters", value: charCount, max: MAX_CHARS, color: "#38a3c2" },
+            ]}
+          />
         </div>
       </Card>
     </div>

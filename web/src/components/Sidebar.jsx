@@ -1,15 +1,30 @@
 import { useState } from "react";
+import { STRINGS } from "../i18n.js";
 
 const NAV_ITEMS = [
-  { id: "overview", label: "Overview", icon: "◎" },
-  { id: "input", label: "Data Input", icon: "＋" },
-  { id: "plan", label: "Plan & Sliders", icon: "▤" },
-  { id: "inbox", label: "Message Inbox", icon: "✉" },
-  { id: "trace", label: "Trace & Export", icon: "⇣" },
+  { id: "overview", icon: "◎" },
+  { id: "input", icon: "＋" },
+  { id: "plan", icon: "▤" },
+  { id: "inbox", icon: "✉" },
+  { id: "connect", icon: "⇄" },
+  { id: "trace", icon: "⇣" },
 ];
 
-export default function Sidebar({ page, onNavigate, data, onReset, theme, onCycleTheme }) {
+export default function Sidebar({
+  page,
+  onNavigate,
+  data,
+  onReset,
+  theme,
+  onCycleTheme,
+  lang,
+  onToggleLang,
+  canInstall,
+  onInstall,
+  installed,
+}) {
   const [confirmReset, setConfirmReset] = useState(false);
+  const t = STRINGS[lang] || STRINGS.en;
 
   const flaggedCount = (data?.messages || []).filter((m) =>
     ["rejected", "held"].includes(m.status)
@@ -25,7 +40,7 @@ export default function Sidebar({ page, onNavigate, data, onReset, theme, onCycl
         <div className="brand-mark" aria-hidden="true">R</div>
         <div>
           <p className="brand-title">ReliefDesk</p>
-          <div className="brand-sub">Flood Operations Console</div>
+          <div className="brand-sub">{t.brandSub}</div>
         </div>
       </div>
 
@@ -49,7 +64,7 @@ export default function Sidebar({ page, onNavigate, data, onReset, theme, onCycl
             >
               <span className="nav-left">
                 <span aria-hidden="true">{item.icon}</span>
-                <span>{item.label}</span>
+                <span>{t.nav[item.id]}</span>
               </span>
               {badge}
             </button>
@@ -67,13 +82,23 @@ export default function Sidebar({ page, onNavigate, data, onReset, theme, onCycl
           <strong>{totalTokens.toLocaleString()}</strong>
         </div>
 
-        <button
-          type="button"
-          className="btn btn-sm"
-          onClick={onCycleTheme}
-        >
-          Theme: {theme === "dark" ? "Dark" : "Light"}
-        </button>
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <button type="button" className="btn btn-sm" style={{ flex: 1 }} onClick={onToggleLang}>
+            {t.langToggle}
+          </button>
+          <button type="button" className="btn btn-sm" style={{ flex: 1 }} onClick={onCycleTheme}>
+            {theme === "dark" ? "Light" : "Dark"}
+          </button>
+        </div>
+
+        {canInstall && (
+          <button type="button" className="btn btn-primary btn-sm" onClick={onInstall}>
+            {t.installApp}
+          </button>
+        )}
+        {installed && !canInstall && (
+          <div className="muted" style={{ fontSize: "12px" }}>{t.installedApp}</div>
+        )}
 
         {!confirmReset ? (
           <button

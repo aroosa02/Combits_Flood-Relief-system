@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import { Alert, Badge, Button, Card } from "../components/ui.jsx";
+import { STRINGS } from "../i18n.js";
 
 const FILTERS = ["all", "rejected", "held", "stale", "applied", "irrelevant"];
 
-export default function InboxPage({ data, onNavigate }) {
+export default function InboxPage({ data, onNavigate, lang }) {
+  const t = STRINGS[lang] || STRINGS.en;
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
 
@@ -40,7 +42,7 @@ export default function InboxPage({ data, onNavigate }) {
   return (
     <div className="page-view">
       <Card>
-        <h2>Message Inbox & Decision Gates</h2>
+        <h2>{t.inboxTitle}</h2>
         <p className="muted">
           Every message is classified and verified. Conflicting proposals are rejected with the exact
           rule ID; ungrounded or high-impact updates are held for confirmation.

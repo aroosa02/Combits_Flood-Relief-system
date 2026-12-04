@@ -2,13 +2,15 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "./api.js";
 import Sidebar from "./components/Sidebar.jsx";
 import { Alert, Badge, Button, Card, Skeleton } from "./components/ui.jsx";
+import { STRINGS } from "./i18n.js";
 import LandingPage from "./pages/LandingPage.jsx";
 import InputPage from "./pages/InputPage.jsx";
 import PlanPage from "./pages/PlanPage.jsx";
 import InboxPage from "./pages/InboxPage.jsx";
+import ConnectPage from "./pages/ConnectPage.jsx";
 import TracePage from "./pages/TracePage.jsx";
 
-const VALID_PAGES = new Set(["overview", "input", "plan", "inbox", "trace"]);
+const VALID_PAGES = new Set(["overview", "input", "plan", "inbox", "connect", "trace"]);
 const THEMES = ["light", "dark"];
 
 function pageFromHash() {
@@ -30,11 +32,44 @@ export default function App() {
   const [theme, setTheme] = useState(() =>
     localStorage.getItem("relief_theme") === "dark" ? "dark" : "light"
   );
+  const [lang, setLang] = useState(() =>
+    localStorage.getItem("relief_lang") === "ur" ? "ur" : "en"
+  );
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [installed, setInstalled] = useState(
+    typeof window !== "undefined" &&
+      window.matchMedia?.("(display-mode: standalone)").matches
+  );
+
+  const t = STRINGS[lang] || STRINGS.en;
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("relief_theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+    localStorage.setItem("relief_lang", lang);
+  }, [lang]);
+
+  useEffect(() => {
+    const onPrompt = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    const onInstalled = () => {
+      setInstalled(true);
+      setInstallPrompt(null);
+    };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
 
   // Smooth mouse-slide & parallax coordinate tracking
   useEffect(() => {
@@ -46,8 +81,8 @@ export default function App() {
         raf = 0;
         const w = window.innerWidth || 1;
         const h = window.innerHeight || 1;
-        const mx = ((e.clientX / w) - 0.5) * 2;
-        const my = ((e.clientY / h) - 0.5) * 2;
+        const mx = (e.clientX / w - 0.5) * 2;
+        const my = (e.clientY / h - 0.5) * 2;
         const root = document.documentElement.style;
         root.setProperty("--mx", mx.toFixed(3));
         root.setProperty("--my", my.toFixed(3));
@@ -106,6 +141,17 @@ export default function App() {
 
   function cycleTheme() {
     setTheme((prev) => THEMES[(THEMES.indexOf(prev) + 1) % THEMES.length]);
+  }
+
+  function toggleLang() {
+    setLang((prev) => (prev === "en" ? "ur" : "en"));
+  }
+
+  async function triggerInstall() {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice.catch(() => null);
+    if (choice?.outcome === "accepted") setInstallPrompt(null);
   }
 
   async function submitText(text) {
@@ -174,25 +220,51 @@ export default function App() {
       ? "held"
       : "no-change";
 
+  const backdrop = (
+    <div className="water-backdrop" aria-hidden="true">
+      <div className="water-orb orb-a" />
+      <div className="water-orb orb-b" />
+      <div className="water-orb orb-c" />
+      <div className="water-orb orb-d" />
+      <div className="cursor-aura" />
+      <svg className="water-waves" viewBox="0 0 1440 220" preserveAspectRatio="none">
+        <path
+          fill="rgba(56, 163, 194, 0.16)"
+          d="M0,128L80,138.7C160,149,320,171,480,165.3C640,160,800,128,960,117.3C1120,107,1280,117,1360,122.7L1440,128L1440,220L0,220Z"
+        />
+        <path
+          fill="rgba(24, 130, 148, 0.12)"
+          d="M0,160L96,149.3C192,139,384,117,576,128C768,139,960,181,1152,186.7C1344,192,1440,160,1440,160L1440,220L0,220Z"
+        />
+      </svg>
+    </div>
+  );
+
+  if (page === "overview") {
+    return (
+      <div className="landing-shell">
+        {backdrop}
+        <LandingPage
+          data={data}
+          busy={busy}
+          error={error}
+          offline={offline}
+          onSubmitText={submitText}
+          onNavigate={navigate}
+          theme={theme}
+          onCycleTheme={cycleTheme}
+          lang={lang}
+          onToggleLang={toggleLang}
+          canInstall={Boolean(installPrompt)}
+          onInstall={triggerInstall}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="app-shell">
-      <div className="water-backdrop" aria-hidden="true">
-        <div className="water-orb orb-a" />
-        <div className="water-orb orb-b" />
-        <div className="water-orb orb-c" />
-        <div className="water-orb orb-d" />
-        <div className="cursor-aura" />
-        <svg className="water-waves" viewBox="0 0 1440 220" preserveAspectRatio="none">
-          <path
-            fill="rgba(56, 163, 194, 0.16)"
-            d="M0,128L80,138.7C160,149,320,171,480,165.3C640,160,800,128,960,117.3C1120,107,1280,117,1360,122.7L1440,128L1440,220L0,220Z"
-          />
-          <path
-            fill="rgba(24, 130, 148, 0.12)"
-            d="M0,160L96,149.3C192,139,384,117,576,128C768,139,960,181,1152,186.7C1344,192,1440,160,1440,160L1440,220L0,220Z"
-          />
-        </svg>
-      </div>
+      {backdrop}
 
       <Sidebar
         page={page}
@@ -201,6 +273,11 @@ export default function App() {
         onReset={handleReset}
         theme={theme}
         onCycleTheme={cycleTheme}
+        lang={lang}
+        onToggleLang={toggleLang}
+        canInstall={Boolean(installPrompt)}
+        onInstall={triggerInstall}
+        installed={installed}
       />
 
       <main className="main-area">
@@ -212,16 +289,24 @@ export default function App() {
             </span>
           </div>
           <div className="topbar-actions">
+            <Button size="sm" onClick={toggleLang}>
+              {t.langToggle}
+            </Button>
+            {installPrompt && (
+              <Button size="sm" onClick={triggerInstall}>
+                {t.installApp}
+              </Button>
+            )}
             <Button size="sm" onClick={refresh} disabled={busy || refreshing}>
-              {refreshing ? "Refreshing…" : "Refresh"}
+              {refreshing ? t.refreshing : t.refresh}
             </Button>
             <a href="/api/export" download="plan_and_trace.md" className="btn btn-sm btn-primary">
-              Export .md
+              {t.exportMd}
             </a>
           </div>
         </header>
 
-        <Alert tone="warn" title="Advisory notice:">
+        <Alert tone="warn" title={t.advisoryTitle}>
           {data.disclaimer}
         </Alert>
 
@@ -242,16 +327,6 @@ export default function App() {
           )}
         </div>
 
-        {page === "overview" && (
-          <LandingPage
-            data={data}
-            busy={busy}
-            error={error}
-            offline={offline}
-            onSubmitText={submitText}
-            onNavigate={navigate}
-          />
-        )}
         {page === "input" && (
           <InputPage
             data={data}
@@ -260,6 +335,7 @@ export default function App() {
             offline={offline}
             onSubmitText={submitText}
             onNavigate={navigate}
+            lang={lang}
           />
         )}
         {page === "plan" && (
@@ -270,10 +346,12 @@ export default function App() {
             onNavigate={navigate}
             onSubmitText={submitText}
             busy={busy}
+            lang={lang}
           />
         )}
-        {page === "inbox" && <InboxPage data={data} onNavigate={navigate} />}
-        {page === "trace" && <TracePage data={data} onNavigate={navigate} />}
+        {page === "inbox" && <InboxPage data={data} onNavigate={navigate} lang={lang} />}
+        {page === "connect" && <ConnectPage data={data} lang={lang} onNavigate={navigate} />}
+        {page === "trace" && <TracePage data={data} onNavigate={navigate} lang={lang} />}
       </main>
     </div>
   );

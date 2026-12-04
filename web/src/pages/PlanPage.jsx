@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { AnimatedBarChart, AnimatedPieChart } from "../components/Charts.jsx";
 import { Alert, Badge, Button, Card } from "../components/ui.jsx";
+import { STRINGS } from "../i18n.js";
 import { downloadAreaCsv } from "../utils/export";
 import { baseParamsFromPlan, runSimulation } from "../utils/simulator";
 
@@ -38,7 +40,9 @@ export default function PlanPage({
   onNavigate,
   onSubmitText,
   busy,
+  lang,
 }) {
+  const t = STRINGS[lang] || STRINGS.en;
   const plan = data?.plan;
   const baseParams = useMemo(() => baseParamsFromPlan(plan), [plan]);
   const [params, setParams] = useState(baseParams);
@@ -115,7 +119,7 @@ export default function PlanPage({
           }}
         >
           <div>
-            <h2>Six-Area Relief Plan</h2>
+            <h2>{t.planTitle}</h2>
             <p className="muted" style={{ margin: 0 }}>
               Verified deterministic plan with source citations, unmet issues, and safety checks.
             </p>
@@ -141,7 +145,7 @@ export default function PlanPage({
               aria-pressed={a === activeArea}
               onClick={() => onSelectArea(a)}
             >
-              <span>{a}</span>
+              <span>{t.areas[a] || a}</span>
               {plan[a]?.issues?.length > 0 && (
                 <Badge status="held" label={`${plan[a].issues.length}`} />
               )}
@@ -560,6 +564,30 @@ export default function PlanPage({
           )}
         </Card>
       )}
+
+      <Card>
+        <h3>Plan Visual Distribution (Animated Charts)</h3>
+        <div className="grid-2" style={{ marginTop: "12px" }}>
+          <AnimatedPieChart
+            title="Restricted Budget Pool Spend (Rs)"
+            subtitle="Planned expenditure across isolated donor pools"
+            slices={(plan.budget?.rows || []).map((r) => ({
+              label: label(r.pool),
+              value: typeof r.planned_rs === "number" ? r.planned_rs : 0,
+            }))}
+          />
+          <AnimatedBarChart
+            title="Camp Occupancy vs Capacity"
+            subtitle="People sheltered per camp"
+            unit="people"
+            bars={(plan.shelter?.rows || []).map((r) => ({
+              label: r.camp,
+              value: typeof r.people === "number" ? r.people : 0,
+              max: typeof r.capacity === "number" ? r.capacity : 0,
+            }))}
+          />
+        </div>
+      </Card>
 
       <Card>
         <h3>Independent Safety Checks (V-01 to V-14)</h3>
