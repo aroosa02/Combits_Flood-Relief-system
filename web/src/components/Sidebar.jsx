@@ -22,6 +22,8 @@ export default function Sidebar({
   canInstall,
   onInstall,
   installed,
+  open,
+  onToggleSidebar,
 }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const t = STRINGS[lang] || STRINGS.en;
@@ -35,13 +37,26 @@ export default function Sidebar({
   const totalTokens = (data?.runs || []).reduce((n, r) => n + (r.tokens || 0), 0);
 
   return (
-    <aside className="sidebar" aria-label="Primary navigation">
+    <aside
+      className={`sidebar${open ? " is-open" : " is-collapsed"}`}
+      aria-label="Primary navigation"
+      aria-hidden={!open}
+    >
       <div className="brand">
         <div className="brand-mark" aria-hidden="true">R</div>
-        <div>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <p className="brand-title">ReliefDesk</p>
           <div className="brand-sub">{t.brandSub}</div>
         </div>
+        <button
+          type="button"
+          className="sidebar-toggle-btn"
+          onClick={onToggleSidebar}
+          aria-label="Close sidebar"
+          title="Collapse sidebar"
+        >
+          «
+        </button>
       </div>
 
       <nav className="nav-list">

@@ -528,9 +528,19 @@ export default function LandingPage({
         </div>
       </section>
 
-      {/* Editorial 2-Column Glass Footer (cloned from reference Footer.tsx) */}
+      {/* Editorial 2-Column Glass Footer with Ocean Waves Video */}
       <footer className="land-footer">
-        <div className="land-container">
+        <video
+          className="footer-video-bg"
+          src="/ocean_waves_9d5b4601.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          aria-hidden="true"
+        />
+        <div className="footer-video-veil" aria-hidden="true" />
+        <div className="land-container" style={{ position: "relative", zIndex: 1 }}>
           <div className="footer-grid">
             <button
               type="button"

@@ -2052,3 +2052,224 @@ details summary {
     transform: scaleX(1);
   }
 }
+
+/* Footer Ocean Waves Video */
+.land-footer {
+  position: relative;
+  overflow: hidden;
+}
+
+.footer-video-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.48;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.footer-video-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(11, 56, 74, 0.78) 0%,
+    rgba(16, 86, 102, 0.72) 100%
+  );
+  pointer-events: none;
+}
+
+/* Sidebar Open / Close Smooth Slide + Mobile Drawer */
+.sidebar {
+  transition:
+    width 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease,
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-shell.sidebar-closed .sidebar {
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  border-color: transparent;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateX(-22px);
+}
+
+[dir="rtl"] .app-shell.sidebar-closed .sidebar {
+  transform: translateX(22px);
+}
+
+.app-shell.sidebar-closed {
+  gap: 0;
+}
+
+.sidebar-toggle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-strong);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), background 180ms ease;
+}
+
+.sidebar-toggle-btn:hover {
+  transform: scale(1.08);
+  background: var(--primary-soft);
+}
+
+.sidebar-toggle-btn:active {
+  transform: scale(0.94);
+}
+
+.sidebar-scrim {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .sidebar {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    bottom: 12px;
+    width: min(82vw, 290px);
+    height: auto;
+    z-index: 95;
+  }
+  [dir="rtl"] .sidebar {
+    left: auto;
+    right: 12px;
+  }
+  .sidebar-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 32, 42, 0.32);
+    backdrop-filter: blur(4px);
+    z-index: 90;
+    animation: fadeOnly 220ms ease both;
+  }
+}
+
+/* MTM-TekKnights-Inspired Page Slide, Button Hover Sheen & Toggle Spring Animations */
+.page-slide-host > .page-view,
+.page-view {
+  animation: pageViewSlide 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kpi-card:nth-child(1) {
+  animation: kpiFlyIn 480ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+.kpi-card:nth-child(2) {
+  animation: kpiFlyIn 480ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+.kpi-card:nth-child(3) {
+  animation: kpiFlyIn 480ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+}
+.kpi-card:nth-child(4) {
+  animation: kpiFlyIn 480ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+}
+
+.btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 200ms ease,
+    box-shadow 220ms ease;
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn:hover:not(:disabled)::after {
+  left: 140%;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.tab-btn {
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 200ms ease,
+    box-shadow 220ms ease;
+}
+
+.tab-btn:active {
+  transform: scale(0.95);
+}
+
+.tab-btn[aria-pressed="true"],
+.nav-btn.active {
+  animation: togglePop 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pageViewSlide {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.985);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes kpiFlyIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes togglePop {
+  0% { transform: scale(0.94); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@keyframes fadeOnly {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-video-bg {
+    display: none;
+  }
+}

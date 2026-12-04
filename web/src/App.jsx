@@ -36,6 +36,7 @@ export default function App() {
     localStorage.getItem("relief_lang") === "ur" ? "ur" : "en"
   );
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [installed, setInstalled] = useState(
     typeof window !== "undefined" &&
       window.matchMedia?.("(display-mode: standalone)").matches
@@ -263,12 +264,23 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${sidebarOpen ? "" : " sidebar-closed"}`}>
       {backdrop}
+
+      {sidebarOpen && (
+        <div
+          className="sidebar-scrim"
+          aria-hidden="true"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
 
       <Sidebar
         page={page}
-        onNavigate={navigate}
+        onNavigate={(p, a) => {
+          navigate(p, a);
+          if (window.innerWidth <= 960) setSidebarOpen(false);
+        }}
         data={data}
         onReset={handleReset}
         theme={theme}
@@ -278,11 +290,22 @@ export default function App() {
         canInstall={Boolean(installPrompt)}
         onInstall={triggerInstall}
         installed={installed}
+        open={sidebarOpen}
+        onToggleSidebar={() => setSidebarOpen((v) => !v)}
       />
 
       <main className="main-area">
         <header className="glass-card topbar">
           <div className="topbar-meta">
+            <Button
+              size="sm"
+              className="sidebar-open-btn"
+              onClick={() => setSidebarOpen((v) => !v)}
+              aria-expanded={sidebarOpen}
+              aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+            >
+              {sidebarOpen ? "« Hide Menu" : "☰ Menu"}
+            </Button>
             <Badge status={statusTone} label={data.status} />
             <span className="muted">
               {lastUpdated ? `Synced ${lastUpdated}` : "Ready"}
@@ -327,31 +350,33 @@ export default function App() {
           )}
         </div>
 
-        {page === "input" && (
-          <InputPage
-            data={data}
-            busy={busy}
-            error={error}
-            offline={offline}
-            onSubmitText={submitText}
-            onNavigate={navigate}
-            lang={lang}
-          />
-        )}
-        {page === "plan" && (
-          <PlanPage
-            data={data}
-            activeArea={activeArea}
-            onSelectArea={setActiveArea}
-            onNavigate={navigate}
-            onSubmitText={submitText}
-            busy={busy}
-            lang={lang}
-          />
-        )}
-        {page === "inbox" && <InboxPage data={data} onNavigate={navigate} lang={lang} />}
-        {page === "connect" && <ConnectPage data={data} lang={lang} onNavigate={navigate} />}
-        {page === "trace" && <TracePage data={data} onNavigate={navigate} lang={lang} />}
+        <div key={page} className="page-slide-host">
+          {page === "input" && (
+            <InputPage
+              data={data}
+              busy={busy}
+              error={error}
+              offline={offline}
+              onSubmitText={submitText}
+              onNavigate={navigate}
+              lang={lang}
+            />
+          )}
+          {page === "plan" && (
+            <PlanPage
+              data={data}
+              activeArea={activeArea}
+              onSelectArea={setActiveArea}
+              onNavigate={navigate}
+              onSubmitText={submitText}
+              busy={busy}
+              lang={lang}
+            />
+          )}
+          {page === "inbox" && <InboxPage data={data} onNavigate={navigate} lang={lang} />}
+          {page === "connect" && <ConnectPage data={data} lang={lang} onNavigate={navigate} />}
+          {page === "trace" && <TracePage data={data} onNavigate={navigate} lang={lang} />}
+        </div>
       </main>
     </div>
   );
